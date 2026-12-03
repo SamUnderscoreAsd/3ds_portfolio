@@ -3,23 +3,30 @@ import { animate, frame } from "motion";
 import { threeEffect } from "motion/three"
 import * as THREE from 'three';
 import { GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { config } from '../config/config'
 
 import LoadingScreen from "@/components/loadingScreen";
 import rotateDSCube from "@/animations/spinmode";
 import DebugScreen from "@/components/debugScreen";
 import { mouseCoords } from "@/types";
+import Wobble from "@/animations/wobble";
 
 export default function Home() {
 
   const [isLoaded, setIsLoaded] = useState(false); //Refers to point when all assets are fully loaded
   const [loadedMessage, setLoadedMessage] = useState(""); //Messages that are sent into loading screen
-  const [mousePos, setMousePos] = useState<mouseCoords>( { x: 0, y: 0 } )
+  const [mousePos, setMousePos] = useState<mouseCoords>({ x: 0, y: 0 }) // For UI only (DebugScreen)
+
+  // Refs are for anything the Three.js loop reads. There is one ref object shared
+  // by every render, so code inside the run-once useEffect always sees the live value.
+  const mouseRef = useRef<mouseCoords>({ x: 0, y: 0 });
+  const doneRef = useRef(false); // Set doneRef.current = true to end the wobble
 
   function handleMouseMove(event : React.MouseEvent){
-    setMousePos({ x: ((event.clientX / window.innerWidth) * 2 - 1), y: ((event.clientY / window.innerHeight) * -2 + 1) })
-    //console.log("mouse posx: " + mousePos.x + "\nmouse posy: " + mousePos.y)
+    const pos = { x: ((event.clientX / window.innerWidth) * 2 - 1), y: ((event.clientY / window.innerHeight) * -2 + 1) };
+    mouseRef.current = pos; // live value for Three.js
+    setMousePos(pos);       // re-render for DebugScreen
   }
 
   useEffect(() => {
@@ -58,9 +65,10 @@ export default function Home() {
 
     // Once Loading is finished
     // Call startup animation, set loading to false, set started to true
-    loadingManager.onLoad = function () {
-      rotateDSCube(cube, config.spinMode);
-      setIsLoaded(true);
+    loadingManager.onLoad = async function () {
+      setIsLoaded(true); // hide the loading screen first so the intro spin is visible
+      await rotateDSCube(cube, config.spinMode);
+      await Wobble(cube, () => mouseRef.current, () => doneRef.current);
     }
 
     //textures
