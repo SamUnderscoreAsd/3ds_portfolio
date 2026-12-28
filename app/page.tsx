@@ -11,6 +11,7 @@ import rotateDSCube from "@/animations/spinmode";
 import DebugScreen from "@/components/debugScreen";
 import { mouseCoords } from "@/types";
 import Wobble from "@/animations/wobble";
+import Zoom from "@/animations/zoom";
 
 export default function Home() {
 
@@ -21,7 +22,8 @@ export default function Home() {
   // Refs are for anything the Three.js loop reads. There is one ref object shared
   // by every render, so code inside the run-once useEffect always sees the live value.
   const mouseRef = useRef<mouseCoords>({ x: 0, y: 0 });
-  const doneRef = useRef(false); // Set doneRef.current = true to end the wobble
+  const wobbleRef = useRef(false); // Set wobbleRef.current = true to end the wobble
+  const zoomRef = useRef(false);
 
   function handleMouseMove(event : React.MouseEvent){
     const pos = { x: ((event.clientX / window.innerWidth) * 2 - 1), y: ((event.clientY / window.innerHeight) * -2 + 1) };
@@ -34,8 +36,16 @@ export default function Home() {
     // Gets scene and camera to use browser window size.
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(config.scene.color); //set background cyan (for some reason lmao)nerHeigh
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(0, 5, 10);
+    const camera = new THREE.PerspectiveCamera(
+      75, 
+      window.innerWidth / window.innerHeight, 
+      config.camera.near,
+      config.camera.far
+    );
+    camera.position.set(// far z = 10 close z = 9.7 diff = far - close = 0.3
+      config.camera.pos.x, 
+      config.camera.pos.y, 
+      config.camera.pos.z.far); 
     camera.lookAt(0, 0, 0);
 
     // Get canvas from html
@@ -68,7 +78,8 @@ export default function Home() {
     loadingManager.onLoad = async function () {
       setIsLoaded(true); // hide the loading screen first so the intro spin is visible
       await rotateDSCube(cube, config.spinMode);
-      await Wobble(cube, () => mouseRef.current, () => doneRef.current);
+      await Wobble(cube, () => mouseRef.current, () => wobbleRef.current).finished;
+      await Zoom(camera, 0.3, () => zoomRef.current, 2)
     }
 
     //textures
@@ -129,8 +140,16 @@ export default function Home() {
 
   return (
     <>
-      {!isLoaded ? <LoadingScreen id="LoadingScreen" loadMessage={loadedMessage}/> : null}
-      {config.debugMode ? <DebugScreen isLoaded={isLoaded} mousePos={ mousePos }/> : null}
+      {!isLoaded ? <LoadingScreen 
+      id="LoadingScreen" 
+      loadMessage={loadedMessage}/> 
+      : null}
+      {config.debugMode ? <DebugScreen 
+      isLoaded={ isLoaded }  
+      mousePos={ mousePos }
+      wobbleRef={ wobbleRef.current }
+      zoomRef={ zoomRef.current }
+      /> : null}
       <canvas id="c" onMouseMove={handleMouseMove}>
       </canvas>
     </>

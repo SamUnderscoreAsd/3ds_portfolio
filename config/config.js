@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 export const config = {
-  debugMode: false,
+  debugMode: true,
   spinMode: false,
 
   scene: {
@@ -12,6 +12,12 @@ export const config = {
     fov: 75,
     near: 0.1,
     far: 1000,
+    pos:{
+      x:0,
+      y:5,
+      z: {near: 9.7,
+      far: 10}
+    }
   },
 
   texture: {
