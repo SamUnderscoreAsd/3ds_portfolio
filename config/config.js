@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 export const config = {
-  debugMode: true,
+  debugMode: false,
   spinMode: false,
 
   scene: {
@@ -49,5 +49,10 @@ export const config = {
   light: {
     ambientColor: 0x404040,
     directLight: 0xffffff
+  },
+
+  wobble: {
+    maxTilt: .3,
+    speed: 6
   }
 };
