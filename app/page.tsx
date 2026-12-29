@@ -31,6 +31,12 @@ export default function Home() {
     setMousePos(pos);       // re-render for DebugScreen
   }
 
+  function handleClick(event : React.MouseEvent){
+    if(isLoaded && !wobbleRef.current){
+      wobbleRef.current = true;
+    }
+  }
+
   useEffect(() => {
 
     // Gets scene and camera to use browser window size.
@@ -79,7 +85,7 @@ export default function Home() {
       setIsLoaded(true); // hide the loading screen first so the intro spin is visible
       await rotateDSCube(cube, config.spinMode);
       await Wobble(cube, () => mouseRef.current, () => wobbleRef.current).finished;
-      await Zoom(camera, 0.3, () => zoomRef.current, 2)
+      await Zoom(camera, 2,0.3, config.camera.pos.z.near,() => zoomRef.current)
     }
 
     //textures
@@ -150,7 +156,7 @@ export default function Home() {
       wobbleRef={ wobbleRef.current }
       zoomRef={ zoomRef.current }
       /> : null}
-      <canvas id="c" onMouseMove={handleMouseMove}>
+      <canvas id="c" onMouseMove={handleMouseMove} onClick={handleClick}>
       </canvas>
     </>
   );

@@ -14,7 +14,7 @@ export const config = {
     far: 1000,
     pos:{
       x:0,
-      y:5,
+      y:4.8,
       z: {near: 9.7,
       far: 10}
     }
@@ -58,7 +58,7 @@ export const config = {
   },
 
   wobble: {
-    maxTilt: .3,
+    maxTilt: .1,
     speed: 6
   }
 };
